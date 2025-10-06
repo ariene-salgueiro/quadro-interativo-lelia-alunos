@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quadro Interativo: Lélia Gonzalez</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Playfair+Display:wght@700&family=Roboto+Slab:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+        .font-playfair {
+            font-family: 'Playfair Display', serif;
+        }
+        h1, h2, h3, h4 {
+             font-family: 'Roboto Slab', serif;
+        }
+        .card {
+            background-color: #f8f8f8;
+            border-left: 5px solid #8a3ffc;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+            border-bottom: 1px dotted black;
+        }
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 220px;
+            background-color: #555;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px 0;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -110px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+        .nav-link {
+            transition: color 0.3s, border-color 0.3s;
+        }
+        .nav-link:hover {
+            color: #8a3ffc;
+            border-color: #8a3ffc;
+        }
+        .fade-in {
+            animation: fadeIn 1s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .sortable:hover {
+            background-color: #e9d5ff;
+        }
+        .sortable {
+            cursor: pointer;
+        }
+        
+        /* Estilos para Componente de Desigualdade */
+        .ux-inequality__waffle-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 3px;
+        }
+        .ux-inequality__waffle-cell {
+            width: 100%;
+            padding-bottom: 100%; /* Aspect ratio 1:1 */
+            background-color: #e5e7eb;
+            border-radius: 2px;
+        }
+        .ux-inequality__progress-bar {
+            background-color: #e5e7eb;
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+        .ux-inequality__progress-fill {
+            height: 100%;
+            border-radius: 9999px;
+            transition: width 0.5s ease-in-out;
+        }
+        .ux-inequality__tab.active {
+            border-color: #8a3ffc;
+            color: #8a3ffc;
+            font-weight: bold;
+        }
+        .ux-inequality__tab-panel {
+            display: none;
+        }
+        .ux-inequality__tab-panel.active {
+            display: block;
+        }
+         #bar-chart-tooltip {
+            position: absolute;
+            visibility: hidden;
+            background-color: #333;
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            pointer-events: none;
+        }
+        .gemini-btn {
+            background-color: #ede9fe;
+            color: #6d28d9;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .gemini-btn:hover {
+            background-color: #ddd6fe;
+        }
+        .gemini-btn-section {
+            background-color: #6d28d9;
+            color: white;
+        }
+        .gemini-btn-section:hover {
+            background-color: #5b21b6;
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #6d28d9;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- Cabeçalho e Navegação -->
+    <header class="bg-white shadow-md sticky top-0 z-50 p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold font-playfair text-purple-700">Lélia Gonzalez</h1>
+            <nav class="hidden md:flex space-x-6">
+                <a href="#apresentacao" class="nav-link text-gray-600 border-b-2 border-transparent">Apresentação</a>
+                <a href="#interseccionalidade" class="nav-link text-gray-600 border-b-2 border-transparent">Interseccionalidade</a>
+                <a href="#opressao" class="nav-link text-gray-600 border-b-2 border-transparent">Opressão</a>
+                <a href="#economia" class="nav-link text-gray-600 border-b-2 border-transparent">Economia</a>
+                <a href="#identidade" class="nav-link text-gray-600 border-b-2 border-transparent">Identidade</a>
+                <a href="#resistencia" class="nav-link text-gray-600 border-b-2 border-transparent">Resistência</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-4 md:p-8">
+
+        <!-- Seção 0: Apresentação (Reconfigurada) -->
+        <section id="apresentacao" class="py-20 fade-in text-center">
+            <h2 class="text-3xl md:text-4xl font-playfair font-bold mb-4">Quem foi Lélia Gonzalez?</h2>
+            <p class="max-w-4xl mx-auto mb-12 text-lg text-gray-600 italic">
+                Uma intelectual criativa, feminista, ativista antirracista e militante em partidos políticos. Uma educadora, filósofa, que fez simultaneamente incursões acadêmicas nos terrenos da Antropologia, Psicanálise e Sociologia.
+            </p>
+            <div class="grid md:grid-cols-3 gap-8 text-left max-w-6xl mx-auto">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                     <h3 class="text-xl font-bold mb-3 text-purple-700">Origens e Formação</h3>
+                    <p class="text-gray-700">Nascida em Belo Horizonte, penúltima de dezoito irmãos, Lélia mudou-se para o Rio de Janeiro em 1942. Vinda de uma família humilde, com pai negro e mãe de ascendência indígena, ela enfrentou barreiras financeiras desde cedo, mas sua determinação a levou a uma jornada acadêmica excepcional, rompendo com o ciclo de exclusão.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-xl font-bold mb-3 text-purple-700">A Intelectual Múltipla</h3>
+                    <p class="text-gray-700">Sua sede de conhecimento era imensa. Graduou-se em História, Geografia e Filosofia, tornando-se professora universitária e uma pensadora que transitava com fluidez entre diferentes áreas. Sua obra é pioneira na articulação das opressões de raça, classe e gênero, consolidando-a como uma das mais importantes intelectuais do país.</p>
+                </div>
+                 <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-xl font-bold mb-3 text-purple-700">Voz da Militância</h3>
+                    <p class="text-gray-700">Lélia Gonzalez não se limitou à academia. Foi uma voz potente na luta antirracista e feminista, participando da fundação do Movimento Negro Unificado (MNU) e do Nzinga – Coletivo de Mulheres Negras. Sua militância e produção teórica caminharam juntas, influenciando gerações de ativistas e pensadores.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção 1: Interseccionalidade -->
+        <section id="interseccionalidade" class="min-h-screen flex items-center justify-center fade-in bg-white rounded-lg shadow-inner">
+            <div class="text-center w-full max-w-4xl px-4">
+                <h2 class="text-4xl md:text-5xl font-playfair font-bold mb-4">A Geografia da Desigualdade</h2>
+                <p class="text-xl text-gray-600 mb-8">Analisando a materialização da opressão no espaço e na sociedade brasileira a partir do olhar da mulher negra.</p>
+                <div class="bg-purple-100 border-l-4 border-purple-500 text-purple-700 p-6 rounded-lg shadow-md max-w-2xl mx-auto">
+                    <p class="text-2xl italic">"Nós negros estamos na lata do lixo da sociedade brasileira, pois assim o determina a lógica da dominação. [...] Exatamente porque temos sido falados, infantilizados [...], que neste trabalho assumimos nossa própria fala. Ou seja, <strong class="font-bold">o lixo vai falar e, numa boa</strong>."</p>
+                </div>
+                 <p class="mt-8 text-lg text-gray-500">Uma das antecessoras do conceito de <span class="tooltip font-bold">interseccionalidade<button class="gemini-btn ml-2" data-gemini-concept="Interseccionalidade">✨ Explicar</button><span class="tooltiptext">Articulação de raça, sexo e classe como sistemas interconectados de opressão.</span></span> no Brasil, Gonzalez nos mostra que a mulher negra, por seu lugar peculiar, possui uma ótica original para decifrar a sociedade.</p>
+            </div>
+        </section>
+
+        <!-- Seção 2: Sistema de Opressão -->
+        <section id="opressao" class="py-20 fade-in">
+            <h2 class="text-3xl font-playfair font-bold text-center mb-12">Mito e Realidade: O Sistema de Opressão</h2>
+            <div class="grid md:grid-cols-2 gap-8 mb-12">
+                <div class="card p-6 rounded-lg">
+                    <h3 class="text-2xl font-bold mb-3">O Mito da Democracia Racial</h3>
+                    <p>Gonzalez define o mito da harmonia racial como a <strong class="text-purple-700">"sintomática que caracteriza a neurose cultural brasileira"</strong> <button class="gemini-btn" data-gemini-concept="Neurose cultural brasileira">✨ Explicar</button>. Um racismo por <span class="tooltip">denegação<span class="tooltiptext">Processo psicanalítico de negação de um desejo ou pensamento reprimido para se defender dele.</span></span>, que oculta as desigualdades e culpa a vítima por sua "preguiça" ou "irresponsabilidade".</p>
+                </div>
+                <div class="card p-6 rounded-lg">
+                    <h3 class="text-2xl font-bold mb-3">A Geografia da Segregação</h3>
+                    <p>A opressão se materializa no território através da <strong class="text-purple-700">"divisão racial do espaço"</strong>. O "lugar natural" do negro deslocou-se da senzala para as <strong class="text-purple-700">favelas, cortiços e alagados</strong>, onde a polícia atua para reprimir, não proteger.</p>
+                </div>
+            </div>
+            <div class="w-full max-w-2xl mx-auto">
+                <h4 class="text-xl font-bold mb-4 text-center">Polarização Regional</h4>
+                <div class="overflow-x-auto bg-white rounded-lg shadow">
+                    <table class="w-full text-left">
+                        <thead class="bg-purple-100">
+                            <tr>
+                                <th class="p-4 font-bold">Grupo Racial</th>
+                                <th class="p-4 font-bold">Concentração na Região Sudeste</th>
+                                <th class="p-4 font-bold">Concentração no "Resto do País"</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="border-b">
+                                <td class="p-4">Branco</td>
+                                <td class="p-4">64%</td>
+                                <td class="p-4">36%</td>
+                            </tr>
+                            <tr>
+                                <td class="p-4">Negro</td>
+                                <td class="p-4">31%</td>
+                                <td class="p-4">69%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-sm text-gray-500 mt-2 text-center">Fonte: Análises de Lélia Gonzalez baseadas em dados dos censos de 1970/1980.</p>
+            </div>
+            <div class="text-center mt-12">
+                <button class="gemini-btn gemini-btn-section p-3" data-gemini-section-context="opressao">✨ Gerar Questão para Debate</button>
+            </div>
+        </section>
+
+        <!-- Seção 3: Economia -->
+        <section id="economia" class="py-20 bg-white rounded-lg shadow-inner fade-in">
+            <h2 class="text-3xl font-playfair font-bold text-center mb-12">Desigualdade Econômica e Mercado de Trabalho</h2>
+            <div class="space-y-10">
+                <!-- Bloco 1: Deterioração das Condições de Vida -->
+                <div class="card p-6 rounded-lg">
+                    <h3 class="text-2xl font-bold mb-3">1. Deterioração das Condições de Vida</h3>
+                    <p class="text-gray-700 mb-4">O deslocamento de mão de obra do campo gerou o <strong class="text-purple-700">"inchaço"</strong> dos centros urbanos, com a formação de favelas e bairros periféricos. No Rio de Janeiro, a população favelada saltou de 757 mil em 1970 para 1.74 milhão em 1980 (~34% da população). Esse processo trouxe graves consequências sociais, como aumento da mortalidade infantil, precarização da infraestrutura e evasão escolar, afetando majoritariamente a população negra.</p>
+                    <button id="openInchaçoModalBtn" class="mt-2 bg-purple-600 text-white py-2 px-4 rounded-lg hover:bg-purple-700 transition duration-300">Ver Análise Estatística</button>
+                </div>
+
+                <!-- Bloco 2: Concentração de Renda -->
+                <div class="card p-6 rounded-lg ux-inequality__container">
+                    <h3 class="text-2xl font-bold mb-3">2. Concentração de Renda</h3>
+                    
+                    <!-- 2.1 Waffle Charts -->
+                    <div class="ux-inequality__block mb-8">
+                        <h4 class="text-xl font-bold mb-4">A Renda se Concentra: Brasil, 1970 vs. 1980</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                            <div>
+                                <p class="text-center font-semibold mb-2">1970</p>
+                                <div id="waffle1970" class="ux-inequality__waffle-grid mx-auto max-w-[150px]"></div>
+                            </div>
+                            <div>
+                                <p class="text-center font-semibold mb-2">1980</p>
+                                <div id="waffle1980" class="ux-inequality__waffle-grid mx-auto max-w-[150px]"></div>
+                            </div>
+                        </div>
+                         <div class="flex justify-center space-x-4 mt-4 text-sm">
+                            <div class="flex items-center"><span class="h-4 w-4 rounded-full bg-blue-500 mr-2"></span>Renda dos 50% mais pobres</div>
+                            <div class="flex items-center"><span class="h-4 w-4 rounded-full bg-red-500 mr-2"></span>Renda do 1% mais rico</div>
+                        </div>
+                        <p class="text-center text-gray-600 mt-4 italic">Em uma década, a parcela da renda da metade mais pobre da população diminuiu, enquanto a do 1% mais rico aumentou.</p>
+                    </div>
+
+                    <!-- 2.2 Interactive Bars -->
+                    <div class="ux-inequality__block my-10">
+                         <h4 class="text-xl font-bold mb-4">A Cor da Renda: Desigualdades no Acesso</h4>
+                         <div class="flex flex-wrap gap-2 mb-4">
+                             <button data-metric="salario" class="ux-inequality__metric-btn bg-purple-200 text-purple-800 px-3 py-1 rounded-full text-sm">Até 1 Salário Mínimo</button>
+                             <button data-metric="salario_alto" class="ux-inequality__metric-btn bg-gray-200 text-gray-800 px-3 py-1 rounded-full text-sm">Acima de 10 Salários Mínimos</button>
+                             <button data-metric="analfabetismo" class="ux-inequality__metric-btn bg-gray-200 text-gray-800 px-3 py-1 rounded-full text-sm">Analfabetismo</button>
+                         </div>
+                         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+                             <div class="md:col-span-2 space-y-4">
+                                <div>
+                                    <label class="font-semibold">População Negra</label>
+                                    <div class="ux-inequality__progress-bar h-6"><div id="progress-negra" class="ux-inequality__progress-fill bg-purple-600 flex items-center justify-end pr-2 text-white font-bold text-sm"></div></div>
+                                </div>
+                                <div>
+                                    <label class="font-semibold">População Branca</label>
+                                    <div class="ux-inequality__progress-bar h-6"><div id="progress-branca" class="ux-inequality__progress-fill bg-gray-400 flex items-center justify-end pr-2 text-white font-bold text-sm"></div></div>
+                                </div>
+                             </div>
+                             <div id="analysis-text" class="bg-purple-50 p-4 rounded-lg text-purple-800 italic"></div>
+                         </div>
+                    </div>
+
+                    <!-- 2.3 Horizontal Bars -->
+                    <div class="ux-inequality__block my-10">
+                        <h4 class="text-xl font-bold mb-4">Na Base da Pirâmide: A Mulher Negra</h4>
+                        <p class="text-sm text-gray-600 mb-4">Proporção de cada grupo com renda de até 1 salário mínimo (Censo 1980)</p>
+                        <div class="space-y-3">
+                            <div class="flex items-center">
+                                <span class="w-32 font-semibold text-sm">Mulher Negra</span>
+                                <div class="w-full bg-gray-200 rounded-full h-5"><div class="bg-purple-600 h-5 rounded-full text-right pr-2 text-white text-xs font-bold leading-5" style="width: 68.9%;">68.9%</div></div>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="w-32 font-semibold text-sm">Homem Negro</span>
+                                <div class="w-full bg-gray-200 rounded-full h-5"><div class="bg-orange-500 h-5 rounded-full text-right pr-2 text-white text-xs font-bold leading-5" style="width: 44.4%;">44.4%</div></div>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="w-32 font-semibold text-sm">Mulher Branca</span>
+                                <div class="w-full bg-gray-200 rounded-full h-5"><div class="bg-blue-500 h-5 rounded-full text-right pr-2 text-white text-xs font-bold leading-5" style="width: 43.0%;">43.0%</div></div>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="w-32 font-semibold text-sm">Homem Branco</span>
+                                <div class="w-full bg-gray-200 rounded-full h-5"><div class="bg-gray-400 h-5 rounded-full text-right pr-2 text-white text-xs font-bold leading-5" style="width: 23.4%;">23.4%</div></div>
+                            </div>
+                        </div>
+                        <div class="mt-6 bg-purple-100 border-l-4 border-purple-500 p-4 rounded-r-lg">
+                            <p class="text-purple-800">"Os dados do Censo de 1980 revelam a posição da mulher negra como o alicerce mais precarizado da força de trabalho. Com 68,9% ganhando até um salário mínimo e apenas 0,3% acima de dez, a mulher negra foi a principal excluída do 'desenvolvimento', sofrendo os efeitos combinados do capitalismo excludente, do racismo e do sexismo."</p>
+                        </div>
+                    </div>
+
+                    <!-- 2.4 Modal Button -->
+                    <div class="text-center mt-8">
+                        <button id="openConcentracaoModalBtn" class="bg-gray-700 text-white py-2 px-6 rounded-lg hover:bg-gray-800 transition duration-300">Explorar Tabelas Estatísticas Completas</button>
+                    </div>
+                </div>
+                 <div class="text-center mt-12">
+                    <button class="gemini-btn gemini-btn-section p-3" data-gemini-section-context="economia">✨ Gerar Questão para Debate</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção 4: Identidade -->
+        <section id="identidade" class="py-20 fade-in">
+            <h2 class="text-3xl font-playfair font-bold text-center mb-12">Identidade, Estereótipos e Homogamia Racial</h2>
+            <div class="text-center bg-purple-100 text-purple-800 p-6 rounded-lg shadow-md max-w-3xl mx-auto mb-10">
+                <p class="text-xl italic font-bold">"Branca para casar, mulata para fornicar, negra para trabalhar."</p>
+                <p class="text-md mt-2">- Ditado popular que resume a lógica da dominação</p>
+            </div>
+            <div class="max-w-4xl mx-auto">
+                <div class="card p-6 rounded-lg mb-6">
+                    <h3 class="text-2xl font-bold mb-3">Estereótipos de Dominação</h3>
+                    <p><strong class="text-purple-700">A Doméstica:</strong> A "mucama permitida", superexplorada no espaço privado. Ser forçada a usar a "porta de serviço" reafirma seu lugar subalterno.</p>
+                    <p class="mt-2"><strong class="text-purple-700">A Mulata:</strong> No espaço público, torna-se um "produto de exportação", objeto sexual que serve como falsa prova da democracia racial. Gonzalez afirma que a miscigenação resultou da <strong class="text-purple-700">violentação e do estupro</strong> da escrava.</p>
+                </div>
+                <div class="card p-6 rounded-lg">
+                    <h3 class="text-2xl font-bold mb-3">Branqueamento vs. Homogamia</h3>
+                    <p>A <span class="tooltip">ideologia do branqueamento<span class="tooltiptext">O desejo de "limpar o sangue", negando a própria raça e adotando valores estéticos e culturais brancos.</span></span> leva à negação da identidade. No entanto, a realidade da <strong class="text-purple-700">homogamia racial</strong> (casamentos dentro do mesmo grupo racial) mostra o isolamento, especialmente nas classes médias e altas. O casamento de homens brancos com mulheres negras é raro, revelando a persistência da hierarquia racial.</p>
+                </div>
+            </div>
+            <div class="text-center mt-12">
+                <button class="gemini-btn gemini-btn-section p-3" data-gemini-section-context="identidade">✨ Gerar Questão para Debate</button>
+            </div>
+        </section>
+
+        <!-- Seção 5: Resistência -->
+        <section id="resistencia" class="py-20 bg-gray-800 text-white rounded-lg shadow-inner fade-in">
+            <h2 class="text-3xl font-playfair font-bold text-center mb-12">Agência, Subversão e Resistência</h2>
+            <div class="max-w-4xl mx-auto space-y-8">
+                <div class="bg-gray-700 p-6 rounded-lg card border-purple-400">
+                    <h3 class="text-2xl font-bold mb-3 text-purple-300">Amefricanidade: Identidade de Luta</h3>
+                    <p>Para romper com o eurocentrismo, Gonzalez propõe a categoria político-cultural de <strong class="text-purple-300">Amefricanidade</strong> <button class="gemini-btn" data-gemini-concept="Amefricanidade">✨ Explicar</button>. É um conceito que resgata a unidade da diáspora, reconhecendo a experiência forjada nas Américas e unindo as descendências africana e ameríndia em um projeto de libertação.</p>
+                </div>
+                <div class="bg-gray-700 p-6 rounded-lg card border-purple-400">
+                    <h3 class="text-2xl font-bold mb-3 text-purple-300">A Agência Subversiva da Mãe Preta</h3>
+                    <p>Longe de ser passiva, a <strong class="text-purple-300">Mãe Preta</strong> foi a grande agente da cultura brasileira. Ao exercer a função materna, ela deu uma "rasteira na raça dominante" e africanizou a língua, criando o <strong class="text-purple-300">"Pretuguês"</strong> <button class="gemini-btn" data-gemini-concept="Pretuguês">✨ Explicar</button> – a marca da oralidade e do ritmo africano no nosso idioma.</p>
+                </div>
+            </div>
+             <div class="bg-purple-900 border-t-4 border-purple-400 text-white p-6 rounded-lg shadow-md max-w-3xl mx-auto mt-12">
+                <p class="text-xl italic">"Ao reivindicar nossa diferença enquanto mulheres negras, enquanto amefricanas, sabemos bem o quanto trazemos em nós as marcas da exploração econômica e da subordinação racial e sexual. Por isso mesmo, <strong class="font-bold">trazemos conosco a marca da libertação de todos e de todas</strong>."</p>
+            </div>
+            <div class="text-center mt-12">
+                <button class="gemini-btn gemini-btn-section p-3" data-gemini-section-context="resistencia">✨ Gerar Questão para Debate</button>
+            </div>
+        </section>
+
+    </main>
+    
+    <!-- Modal Gemini -->
+    <div id="geminiModal" class="fixed inset-0 bg-black bg-opacity-70 hidden items-center justify-center p-4 z-50 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full relative scale-95 transition-transform duration-300 flex flex-col max-h-[90vh]">
+            <div class="flex-shrink-0 p-5 border-b flex justify-between items-center">
+                <h3 id="geminiModalTitle" class="text-xl font-bold"></h3>
+                <button id="closeGeminiModal" class="text-gray-500 hover:text-gray-800 text-3xl font-bold">&times;</button>
+            </div>
+            <div id="geminiModalContent" class="flex-grow overflow-y-auto p-6">
+                <div class="flex justify-center items-center h-32">
+                    <div class="loader"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal 1: Inchaço Urbano -->
+    <div id="inchaçoModal" class="fixed inset-0 bg-black bg-opacity-60 hidden items-center justify-center p-4 z-50 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-lg shadow-xl max-w-4xl w-full relative scale-95 transition-transform duration-300 flex flex-col max-h-[90vh]">
+            <div class="flex-shrink-0 p-6 border-b flex justify-between items-center">
+                <h1 class="text-2xl font-bold">Análise do "Inchaço" Urbano: Rio de Janeiro, 1970-1980</h1>
+                <button id="closeInchaçoModal" class="text-gray-500 hover:text-gray-800 text-3xl font-bold">&times;</button>
+            </div>
+            <div class="flex-grow overflow-y-auto p-6 md:p-8">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center mb-8">
+                    <div class="bg-yellow-100 p-4 rounded-lg shadow">
+                        <p class="text-3xl font-bold text-yellow-800">+983 mil</p>
+                        <p class="text-yellow-700">Novos moradores em favelas na década.</p>
+                    </div>
+                    <div class="bg-yellow-100 p-4 rounded-lg shadow">
+                        <p class="text-3xl font-bold text-yellow-800">+130%</p>
+                        <p class="text-yellow-700">Crescimento da população favelada em 10 anos.</p>
+                    </div>
+                    <div class="bg-yellow-100 p-4 rounded-lg shadow">
+                        <p class="text-3xl font-bold text-yellow-800">1 em 3</p>
+                        <p class="text-yellow-700">Proporção de cariocas vivendo em favelas em 1980.</p>
+                    </div>
+                </div>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="font-bold mb-2">Análise Quantitativa</h3>
+                        <table class="w-full text-left text-sm border-collapse">
+                             <thead class="bg-gray-100">
+                                <tr>
+                                    <th class="p-2 border">Métrica / Indicador</th>
+                                    <th class="p-2 border">Período</th>
+                                    <th class="p-2 border text-right">Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="bg-white">
+                                    <td class="p-2 border">População em Favelas (Início)</td>
+                                    <td class="p-2 border">1970</td>
+                                    <td class="p-2 border text-right">757.000</td>
+                                </tr>
+                                <tr class="bg-gray-50">
+                                    <td class="p-2 border">População em Favelas (Fim)</td>
+                                    <td class="p-2 border">1980</td>
+                                    <td class="p-2 border text-right">1.740.000</td>
+                                </tr>
+                                <tr class="bg-white font-semibold">
+                                    <td class="p-2 border">Crescimento Absoluto</td>
+                                    <td class="p-2 border">1970-1980</td>
+                                    <td class="p-2 border text-right">+983.000</td>
+                                </tr>
+                                <tr class="bg-gray-50 font-semibold">
+                                    <td class="p-2 border">Crescimento Percentual</td>
+                                    <td class="p-2 border">1970-1980</td>
+                                    <td class="p-2 border text-right">~130%</td>
+                                </tr>
+                                <tr class="bg-white font-semibold">
+                                    <td class="p-2 border">Proporção na População Total</td>
+                                    <td class="p-2 border">1980</td>
+                                    <td class="p-2 border text-right">~34%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div>
+                        <h3 class="font-bold mb-2">Visualização: População em Favelas (1970 vs 1980)</h3>
+                        <div class="bg-gray-50 p-4 rounded-lg border h-64 relative">
+                            <svg id="bar-chart" class="w-full h-full"></svg>
+                            <div id="bar-chart-tooltip"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-8">
+                    <h3 class="font-bold text-xl mb-3">Consequências Sociais</h3>
+                    <ul class="list-disc list-inside space-y-1 text-gray-700">
+                        <li>Aumento da mortalidade infantil e atendimento médico insuficiente.</li>
+                        <li>Aumento dos acidentes de trabalho.</li>
+                        <li>Deterioração de transportes, habitação e saneamento básico.</li>
+                        <li>Altos índices de evasão escolar.</li>
+                        <li>Composição majoritariamente negra da população afetada.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal 2: Concentração de Renda -->
+    <div id="concentracaoModal" class="fixed inset-0 bg-black bg-opacity-60 hidden items-center justify-center p-4 z-50 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-lg shadow-xl max-w-4xl w-full relative scale-95 transition-transform duration-300 flex flex-col max-h-[90vh]">
+            <div class="flex-shrink-0 p-6 border-b flex justify-between items-center">
+                <h2 class="text-xl md:text-2xl font-bold">Análise Estatística Detalhada</h2>
+                <button id="closeConcentracaoModal" class="text-gray-500 hover:text-gray-800 text-3xl font-bold">&times;</button>
+            </div>
+            <div class="flex-shrink-0 border-b">
+                 <div class="flex space-x-1 p-2">
+                     <button data-tab="tab1" class="ux-inequality__tab flex-1 py-2 px-4 border-b-2 transition-colors duration-300">Concentração de Renda</button>
+                     <button data-tab="tab2" class="ux-inequality__tab flex-1 py-2 px-4 border-b-2 transition-colors duration-300">Desigualdades Raciais</button>
+                     <button data-tab="tab3" class="ux-inequality__tab flex-1 py-2 px-4 border-b-2 transition-colors duration-300">Análise Interseccional</button>
+                 </div>
+            </div>
+            <div class="flex-grow overflow-y-auto p-6 md:p-8">
+                 <div id="tab1" class="ux-inequality__tab-panel">
+                     <h3 class="font-bold text-lg mb-2">Tabela 1: Concentração de Renda</h3>
+                     <div class="overflow-x-auto"><table class="w-full text-sm border-collapse">
+                         <thead class="bg-gray-100"><tr><th class="p-2 border">Estrato da PEA</th><th class="p-2 border">Renda Geral (1970)</th><th class="p-2 border">Renda Geral (1980)</th><th class="p-2 border">Renda Campo (1970)</th><th class="p-2 border">Renda Campo (1980)</th></tr></thead>
+                         <tbody><tr class="bg-white"><td class="p-2 border font-semibold">50% mais pobres</td><td class="p-2 border">14,9%</td><td class="p-2 border">12,6%</td><td class="p-2 border">22,4%</td><td class="p-2 border">14,9%</td></tr><tr class="bg-gray-50"><td class="p-2 border font-semibold">10% mais ricos</td><td class="p-2 border">46,7%</td><td class="p-2 border">50,9%</td><td class="p-2 border">-</td><td class="p-2 border">-</td></tr><tr class="bg-white"><td class="p-2 border font-semibold">1% mais rico</td><td class="p-2 border">14,7%</td><td class="p-2 border">16,9%</td><td class="p-2 border">10,5%</td><td class="p-2 border">29,3%</td></tr></tbody></table></div>
+                 </div>
+                 <div id="tab2" class="ux-inequality__tab-panel">
+                     <h3 class="font-bold text-lg mb-2">Tabela 2: Desigualdades Raciais</h3>
+                     <div class="overflow-x-auto"><table class="w-full text-sm border-collapse">
+                         <thead class="bg-gray-100"><tr><th class="p-2 border">Indicador (1980/82)</th><th class="p-2 border">População Negra</th><th class="p-2 border">População Branca</th></tr></thead>
+                         <tbody><tr class="bg-white"><td class="p-2 border font-semibold">Renda até 1 SM (1980)</td><td class="p-2 border">47%</td><td class="p-2 border">24%</td></tr><tr class="bg-gray-50"><td class="p-2 border font-semibold">Renda até 1 SM (1982)</td><td class="p-2 border">~50%</td><td class="p-2 border">28%</td></tr><tr class="bg-white"><td class="p-2 border font-semibold">Renda > 10 SM (1980)</td><td class="p-2 border">~1,5%</td><td class="p-2 border">8,5%</td></tr><tr class="bg-gray-50"><td class="p-2 border font-semibold">Analfabetismo > 5 anos (1980)</td><td class="p-2 border">48%</td><td class="p-2 border">25%</td></tr></tbody></table></div>
+                 </div>
+                 <div id="tab3" class="ux-inequality__tab-panel">
+                     <h3 class="font-bold text-lg mb-2">Tabela 3: Análise Interseccional</h3>
+                     <div class="overflow-x-auto"><table class="w-full text-sm border-collapse">
+                         <thead class="bg-gray-100"><tr><th class="p-2 border">Indicador (Censo 1980)</th><th class="p-2 border">Mulheres Negras</th><th class="p-2 border">Mulheres Brancas</th><th class="p-2 border">Homens Negros</th><th class="p-2 border">Homens Brancos</th></tr></thead>
+                         <tbody><tr class="bg-white"><td class="p-2 border">% em Ocupações Manuais</td><td class="p-2 border">83,0%</td><td class="p-2 border">61,5%</td><td class="p-2 border">92,4%</td><td class="p-2 border">-</td></tr><tr class="bg-gray-50"><td class="p-2 border">% em Ocup. Nível Superior</td><td class="p-2 border">2,5%</td><td class="p-2 border">8,8%</td><td class="p-2 border">-</td><td class="p-2 border">-</td></tr><tr class="bg-white"><td class="p-2 border font-bold">Renda até 1 salário mínimo</td><td class="p-2 border font-bold">68,9%</td><td class="p-2 border">43,0%</td><td class="p-2 border">44,4%</td><td class="p-2 border">23,4%</td></tr><tr class="bg-gray-50"><td class="p-2 border font-bold">Renda > 10 salários mínimos</td><td class="p-2 border font-bold">0,3%</td><td class="p-2 border">2,4%</td><td class="p-2 border">1,4%</td><td class="p-2 border">8,5%</td></tr></tbody></table></div>
+                 </div>
+            </div>
+        </div>
+    </div>
+
+
+    <footer class="text-center p-4 bg-white mt-12 shadow-inner">
+        <p class="text-gray-500">Quadro Interativo baseado no plano de aula e nos materiais sobre Lélia Gonzalez.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Lógica do Modal Gemini ---
+            const geminiModal = document.getElementById('geminiModal');
+            const geminiModalTitle = document.getElementById('geminiModalTitle');
+            const geminiModalContent = document.getElementById('geminiModalContent');
+            const closeGeminiModalBtn = document.getElementById('closeGeminiModal');
+            
+            const loadingSpinner = `<div class="flex justify-center items-center h-32"><div class="loader"></div></div>`;
+
+            function openGeminiModal(title) {
+                geminiModalTitle.innerText = title;
+                geminiModalContent.innerHTML = loadingSpinner;
+                geminiModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+                requestAnimationFrame(() => {
+                    geminiModal.classList.remove('opacity-0');
+                    geminiModal.querySelector('div:first-child').classList.remove('scale-95');
+                });
+            }
+
+            function closeGeminiModal() {
+                 geminiModal.classList.add('opacity-0');
+                 geminiModal.querySelector('div:first-child').classList.add('scale-95');
+                 setTimeout(() => {
+                    geminiModal.classList.add('hidden');
+                    document.body.style.overflow = 'auto';
+                 }, 300);
+            }
+
+            closeGeminiModalBtn.addEventListener('click', closeGeminiModal);
+            geminiModal.addEventListener('click', (e) => {
+                if(e.target === geminiModal) closeGeminiModal();
+            });
+
+            async function callGeminiAPI(userPrompt, systemInstruction) {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+                
+                const payload = {
+                    contents: [{ parts: [{ text: userPrompt }] }],
+                    systemInstruction: {
+                        parts: [{ text: systemInstruction }]
+                    },
+                };
+
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    const result = await response.json();
+                    const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                    if (text) {
+                        geminiModalContent.innerHTML = marked.parse(text);
+                    } else {
+                        throw new Error("Resposta da API inválida.");
+                    }
+                } catch (error) {
+                    console.error("Erro ao chamar a API Gemini:", error);
+                    geminiModalContent.innerHTML = `<p class="text-red-500 text-center">Desculpe, não foi possível obter a resposta. Tente novamente mais tarde.</p>`;
+                }
+            }
+            
+            document.querySelectorAll('[data-gemini-concept]').forEach(button => {
+                button.addEventListener('click', () => {
+                    const concept = button.dataset.geminiConcept;
+                    openGeminiModal(`Explicando: ${concept}`);
+                    const userPrompt = `Explique o conceito de "${concept}" no pensamento de Lélia Gonzalez. Seja claro, didático e conciso, como se estivesse ensinando para estudantes do ensino médio.`;
+                    const systemInstruction = "Você é um professor especialista em sociologia e no pensamento de Lélia Gonzalez. Sua resposta deve ter no máximo 3 parágrafos e ser formatada em Markdown.";
+                    callGeminiAPI(userPrompt, systemInstruction);
+                });
+            });
+
+            document.querySelectorAll('[data-gemini-section-context]').forEach(button => {
+                button.addEventListener('click', () => {
+                    const sectionId = button.dataset.geminiSectionContext;
+                    const section = document.getElementById(sectionId);
+                    const sectionTitle = section.querySelector('h2').innerText;
+                    const sectionContent = section.innerText;
+
+                    openGeminiModal(`Questão para Debate: ${sectionTitle}`);
+
+                    const userPrompt = `Com base no seguinte texto sobre o pensamento de Lélia Gonzalez, gere uma única pergunta crítica e instigante para um debate em sala de aula do ensino médio. A pergunta deve estimular a reflexão sobre as estruturas de poder e desigualdade no Brasil.\n\nContexto:\n${sectionContent}`;
+                    const systemInstruction = "Você é um educador experiente criando material didático sobre questões raciais e sociais no Brasil. Gere apenas a pergunta, sem nenhum texto adicional.";
+                    callGeminiAPI(userPrompt, systemInstruction);
+                });
+            });
+
+
+            // Lógica dos outros Modals
+            function setupModal(buttonId, modalId) {
+                const modal = document.getElementById(modalId);
+                if (!modal) return;
+                const openBtn = document.getElementById(buttonId);
+                const closeBtn = modal.querySelector('[id^="close"]');
+
+                const openModal = () => {
+                    modal.classList.remove('hidden');
+                    document.body.style.overflow = 'hidden';
+                    requestAnimationFrame(() => {
+                        modal.classList.remove('opacity-0');
+                        modal.querySelector('div:first-child').classList.remove('scale-95');
+                    });
+                };
+                const closeModal = () => {
+                    modal.classList.add('opacity-0');
+                    modal.querySelector('div:first-child').classList.add('scale-95');
+                    setTimeout(() => {
+                        modal.classList.add('hidden');
+                        document.body.style.overflow = 'auto';
+                    }, 300);
+                };
+
+                if (openBtn) openBtn.addEventListener('click', openModal);
+                if (closeBtn) closeBtn.addEventListener('click', closeModal);
+                modal.addEventListener('click', (event) => {
+                    if (event.target === modal) closeModal();
+                });
+                 document.addEventListener('keydown', (event) => {
+                    if (event.key === 'Escape' && !modal.classList.contains('hidden')) {
+                        closeModal();
+                    }
+                });
+            }
+
+            setupModal('openInchaçoModalBtn', 'inchaçoModal');
+            setupModal('openConcentracaoModalBtn', 'concentracaoModal');
+            
+            // Lógica do Gráfico de Barras (Inchaço Urbano)
+            function drawBarChart() {
+                const data = [
+                    { label: "1970", value: 757000 },
+                    { label: "1980", value: 1740000 }
+                ];
+                const svg = document.getElementById('bar-chart');
+                const tooltip = document.getElementById('bar-chart-tooltip');
+                if (!svg) return;
+                
+                const svgWidth = svg.clientWidth;
+                const svgHeight = svg.clientHeight;
+                const barPadding = 40;
+                const barWidth = (svgWidth / data.length) - barPadding;
+                const maxValue = Math.max(...data.map(d => d.value));
+
+                svg.innerHTML = ''; // Limpa o gráfico anterior
+
+                data.forEach((d, i) => {
+                    const barHeight = (d.value / maxValue) * (svgHeight * 0.85);
+                    const x = i * (barWidth + barPadding) + barPadding / 2;
+                    const y = svgHeight - barHeight - 20; // 20px para labels
+                    
+                    const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+                    rect.setAttribute("x", x);
+                    rect.setAttribute("y", y);
+                    rect.setAttribute("width", barWidth);
+                    rect.setAttribute("height", barHeight);
+                    rect.setAttribute("fill", "#f59e0b");
+                    rect.setAttribute("data-value", d.value.toLocaleString('pt-BR'));
+                    svg.appendChild(rect);
+                    
+                    const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                    text.setAttribute("x", x + barWidth/2);
+                    text.setAttribute("y", svgHeight - 5);
+                    text.setAttribute("text-anchor", "middle");
+                    text.setAttribute("font-size", "12");
+                    text.textContent = d.label;
+                    svg.appendChild(text);
+
+                    rect.addEventListener('mousemove', function(e) {
+                        tooltip.style.visibility = 'visible';
+                        tooltip.textContent = e.target.getAttribute('data-value');
+                        tooltip.style.left = (e.pageX + 10) + 'px';
+                        tooltip.style.top = (e.pageY - 20) + 'px';
+                    });
+                    rect.addEventListener('mouseout', function() {
+                        tooltip.style.visibility = 'hidden';
+                    });
+                });
+            }
+            if (document.getElementById('openInchaçoModalBtn')) {
+                document.getElementById('openInchaçoModalBtn').addEventListener('click', drawBarChart);
+                window.addEventListener('resize', drawBarChart);
+            }
+
+
+            // Lógica do Componente de Desigualdade
+            const waffleData = {
+                1970: { poor: 14.9, rich: 14.7 },
+                1980: { poor: 12.6, rich: 16.9 }
+            };
+
+            function createWaffle(containerId, data) {
+                const container = document.getElementById(containerId);
+                if(!container) return;
+                let cells = '';
+                for (let i = 1; i <= 100; i++) {
+                    let colorClass = 'bg-gray-200';
+                    if (i <= data.poor) {
+                        colorClass = 'bg-blue-500';
+                    } else if (i <= data.poor + data.rich) {
+                        colorClass = 'bg-red-500';
+                    }
+                    cells += `<div class="ux-inequality__waffle-cell ${colorClass}"></div>`;
+                }
+                container.innerHTML = cells;
+            }
+            createWaffle('waffle1970', waffleData[1970]);
+            createWaffle('waffle1980', waffleData[1980]);
+
+            const inequalityData = {
+                salario: { negra: 47, branca: 24, text: "Em 1980, a probabilidade de um trabalhador negro estar na faixa de menor renda era quase o dobro da de um trabalhador branco." },
+                salario_alto: { negra: 1.5, branca: 8.5, text: "Em 1980, um trabalhador branco tinha quase 6 vezes mais chances de estar na faixa de maior renda do que um trabalhador negro." },
+                analfabetismo: { negra: 48, branca: 25, text: "Em 1980, a taxa de analfabetismo entre a população negra era quase o dobro da população branca." }
+            };
+
+            const progressNegra = document.getElementById('progress-negra');
+            const progressBranca = document.getElementById('progress-branca');
+            const analysisText = document.getElementById('analysis-text');
+            const metricButtons = document.querySelectorAll('.ux-inequality__metric-btn');
+
+            function updateProgress(metric) {
+                const data = inequalityData[metric];
+                if (!data || !progressNegra || !progressBranca || !analysisText) return;
+
+                progressNegra.style.width = data.negra + '%';
+                progressNegra.textContent = data.negra + '%';
+                progressBranca.style.width = data.branca + '%';
+                progressBranca.textContent = data.branca + '%';
+                analysisText.textContent = data.text;
+
+                metricButtons.forEach(btn => {
+                    btn.classList.remove('bg-purple-200', 'text-purple-800');
+                    btn.classList.add('bg-gray-200', 'text-gray-800');
+                });
+                const activeBtn = document.querySelector(`[data-metric="${metric}"]`);
+                if(activeBtn) {
+                   activeBtn.classList.add('bg-purple-200', 'text-purple-800');
+                   activeBtn.classList.remove('bg-gray-200', 'text-gray-800');
+                }
+            }
+
+            if (metricButtons.length > 0) {
+                metricButtons.forEach(btn => {
+                    btn.addEventListener('click', () => updateProgress(btn.dataset.metric));
+                });
+                updateProgress('salario'); // Estado inicial
+            }
+
+             // Lógica das Abas do Modal de Concentração
+            const tabsContainer = document.querySelector("#concentracaoModal");
+            if(tabsContainer){
+                const tabs = tabsContainer.querySelectorAll(".ux-inequality__tab");
+                const tabPanels = tabsContainer.querySelectorAll(".ux-inequality__tab-panel");
+
+                tabs.forEach(tab => {
+                    tab.addEventListener("click", () => {
+                        tabs.forEach(item => item.classList.remove("active"));
+                        tab.classList.add("active");
+                        const target = tab.dataset.tab;
+                        tabPanels.forEach(panel => {
+                            panel.classList.remove("active");
+                            if (panel.id === target) {
+                                panel.classList.add("active");
+                            }
+                        });
+                    });
+                });
+                // Ativa a primeira aba por padrão
+                if (tabs.length > 0 && tabPanels.length > 0) {
+                    tabs[0].classList.add('active');
+                    tabPanels[0].classList.add('active');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
